@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TFSD: Temporal Factor Self-Distillation for Multi-Turn Video Editing</title>
+  <meta name="description" content="TFSD trains a video editor that recursively edits its own outputs across ten turns while retaining earlier edits and untouched content. We also introduce MTVE-Bench for multi-turn video editing.">
+  <meta property="og:title" content="Temporal Factor Self-Distillation for Multi-Turn Video Editing">
+  <meta property="og:description" content="Consistent multi-turn video editing with factor-guided teacher correction for on-policy self-distillation, and MTVE-Bench for ten-turn editing sessions.">
+  <meta property="og:image" content="static/images/teaser.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="static/js/main.js"></script>
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="topnav-inner">
+    <a class="brand" href="#top">TFSD</a>
+    <div class="topnav-links">
+      <a href="#explorer">Sessions</a>
+      <a href="#method">Method</a>
+      <a href="#benchmark">MTVE-Bench</a>
+      <a href="#results">Results</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#video">Video</a>
+      <a href="#citation">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="venue">Under review</p>
+    <h1>Temporal Factor Self-Distillation<br>for Multi-Turn Video Editing</h1>
+    <p class="authors">Anonymous Authors</p>
+    <div class="links">
+      <!-- Set href and remove the "disabled" class once each resource is public. -->
+      <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h8M9 17h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        Paper <span class="soon">soon</span></a>
+      <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        Supplementary <span class="soon">soon</span></a>
+      <a class="btn" href="#video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>
+        Video</a>
+      <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Code <span class="soon">soon</span></a>
+      <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        MTVE-Bench <span class="soon">soon</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap teaser">
+  <figure class="zoomable">
+    <img src="static/images/teaser.jpg" alt="Ten-turn editing results of Omni-Video 2, Bernini-R and TFSD on the same source video" width="2200" height="867">
+    <figcaption><b>TFSD enables consistent multi-turn video editing.</b> Recursively applying single-turn video editors (Omni-Video&nbsp;2 and Bernini-R) accumulates unintended changes over turns, including scene and identity drift, edits applied to the wrong object, and progressive visual degradation. TFSD mitigates this accumulation by correcting on-policy self-distillation targets with visual factors learned from temporal dependencies. Instruction keywords are colored by edit type: <span class="t-local">local</span>, <span class="t-scene">scene</span>, and <span class="t-cross">cross-turn</span>.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap highlights" aria-label="Key results">
+  <div class="hl"><span class="hl-num">3.03</span><span class="hl-lab">State retention on MTVE-Bench<br><small>Bernini-R: 2.46 (scale 0–4)</small></span></div>
+  <div class="hl"><span class="hl-num">3.20</span><span class="hl-lab">Untouched-content fidelity<br><small>Bernini-R: 2.44 (scale 0–4)</small></span></div>
+  <div class="hl"><span class="hl-num">0%</span><span class="hl-lab">Visual collapse through turn 10<br><small>only method with CR@10 = 0</small></span></div>
+  <div class="hl"><span class="hl-num">1.15</span><span class="hl-lab">Mean rank in the user study<br><small>Bernini-R: 2.37 (1 = best of 4)</small></span></div>
+</section>
+
+<section class="wrap narrow" id="abstract">
+  <h2>Abstract</h2>
+  <p>Interactive video editing requires successive refinements as users develop and revise their intentions. Multi-turn video editing progressively modifies the same video through a sequence of instructions, with each output serving as the input to the next turn. However, recursively applying single-turn video editors can accumulate unintended changes, compromising earlier edits that remain valid and degrading unrelated content. We investigate this problem through a conditional data-generating process in which an edit changes a subset of visual factors while retaining the others. Under explicit modeling and variation assumptions, we establish factor identifiability up to a shared affine permutation across edit scopes, with a local finite conditional-diversity criterion covering smooth and piecewise-affine coordinate changes. We propose <b>Temporal Factor Self-Distillation (TFSD)</b>, which learns a representation of visual factors from temporal dependencies and uses it to construct teacher corrections for on-policy self-distillation. The resulting student recursively edits its previous output without test-time optimization. To support systematic evaluation of multi-turn video editing, we introduce <b>MTVE-Bench</b>, which assesses editing success and content retention alongside visual quality over successive turns. Experiments demonstrate that our approach outperforms all evaluated video editing baselines across multiple evaluation dimensions.</p>
+</section>
+
+<!-- ============================================================ explorer -->
+<section class="band" id="explorer">
+  <div class="wrap">
+    <h2>Ten-turn editing sessions</h2>
+    <p class="lead">Step through two complete sessions. Each method recursively edits its own previous output; the clips play at the original 24&nbsp;fps. Use <kbd>←</kbd> <kbd>→</kbd> to change turns.</p>
+
+    <div class="tabs" role="tablist" aria-label="Example sessions">
+      <button role="tab" class="tab active" data-example="0" aria-selected="true">Example 1 · Outdoor guide</button>
+      <button role="tab" class="tab" data-example="1" aria-selected="false">Example 2 · Kitchen</button>
+    </div>
+
+    <div class="explorer">
+      <ol class="turnlist" id="turnlist" aria-label="Instructions"></ol>
+      <div class="stage">
+        <div class="stage-head">
+          <div class="stage-title"><span id="turn-label">Turn 1</span><span class="muted" id="turn-of"> / 10</span><span class="chip" id="turn-chip"></span></div>
+          <div class="stage-ctrl">
+            <button class="iconbtn" id="prev" aria-label="Previous turn">&#8592;</button>
+            <button class="iconbtn" id="next" aria-label="Next turn">&#8594;</button>
+            <button class="pillbtn" id="autoplay" aria-pressed="false">&#9654; Play session</button>
+          </div>
+        </div>
+        <p class="instruction" id="instruction"></p>
+        <div class="player">
+          <video id="clip" autoplay muted loop playsinline preload="auto"></video>
+        </div>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+        <p class="note">In both sessions, all methods start from the same turn-1 output produced by Bernini-R; from turn 2 onward, each method recursively edits its own results. Sharing the first edit reduces variation from different initial edits and allows a qualitative study of long-chain editing on model-generated videos. The quantitative evaluations instead start every method from the original source video.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ problem / theory -->
+<section class="wrap" id="problem">
+  <h2>Why do recursive edits drift?</h2>
+  <div class="split">
+    <div>
+      <p>Training on its own generated states lets an editor learn multi-turn behavior without costly multi-turn ground truth, using a teacher conditioned on clean references. Yet conditioning on clean videos does not ensure that the teacher changes <em>only</em> what the instruction requests: recoloring a hat may come with a global color shift or altered background details. Matching the full teacher prediction transfers these incidental changes to the student, and they compound across turns. Imposing preservation everywhere, on the other hand, suppresses legitimate scene-level edits such as relighting.</p>
+      <p>We model editing with a conditional data-generating process: latent visual factors of the previous version, together with the given edit condition and independent exogenous disturbances, determine the current factors. An edit changes an <em>active</em> subset of factors and copies the rest exactly. Under explicit regularity and conditional-variation assumptions, the observed source–condition–edit distribution identifies the factors locally <b>up to a shared affine permutation across edit scopes</b>, covering both smooth and piecewise-affine observation maps. Factor changes can therefore be compared consistently across edits, which motivates correcting teacher targets in a learned factor space. The result concerns the population model; it is not a guarantee for a fitted editor.</p>
+    </div>
+    <figure class="zoomable side">
+      <img src="static/images/dgp.png" alt="Data-generating process across edit versions" width="1200" height="625" loading="lazy">
+      <figcaption><b>Data-generating process.</b> Factors of edit version <i>k</i> depend on the preceding factors, the given condition <i>c</i>, and independent exogenous disturbances; an observation map <i>g</i> renders each video.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ method -->
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <figure class="zoomable">
+      <img src="static/images/method.png" alt="TFSD overview: temporal factor learning, teacher correction in factor space, on-policy self-distillation" width="2200" height="943" loading="lazy">
+      <figcaption><b>TFSD overview.</b> (1) The temporal encoder and decoder are pretrained with a sparse temporal prior and frozen. (2) Factor changes between a previous edit and its completed teacher edit yield a token-median shared shift, whose decoded removal, averaged over latent time, is the correction. (3) The corrected teacher supervises the student on its own keep rollouts. Snowflakes and flames mark frozen and updated modules; dashed arrows show parameter flow.</figcaption>
+    </figure>
+
+    <div class="steps">
+      <article class="step">
+        <span class="step-n">1</span>
+        <h3>Learning temporal factors</h3>
+        <p>An encoder–decoder over the backbone's VAE tokens learns token-level factors from within-video temporal dependencies. A conditional Laplace transition predicts each factor's center and scale from the neighboring factors at the preceding latent time. Jacobian penalties on the transition mean and the decoder encourage sparse temporal coupling and selective decoding effects.</p>
+      </article>
+      <article class="step">
+        <span class="step-n">2</span>
+        <h3>Correcting the teacher in factor space</h3>
+        <p>We encode a clean editing state $\mathbf s$ and the frozen teacher's complete edit $\mathbf e$. The coordinatewise median over spatiotemporal tokens estimates the shared factor shift; removing it and decoding gives a correction, which is averaged over latent time and gated for scene-level edits.</p>
+      </article>
+      <article class="step">
+        <span class="step-n">3</span>
+        <h3>On-policy learning from corrected targets</h3>
+        <p>The student's rollout states $\mathbf h$ come from repeatedly applying a keep instruction to $\mathbf s$, exposing it to its own accumulated errors. At a shared noisy query, the teacher conditions on $\mathbf s$, the student on $\mathbf h$, and only low-rank weights are updated. At deployment, one student recursively edits its preceding output with no test-time optimization.</p>
+      </article>
+    </div>
+    <div class="equations">
+      <div class="eqrow"><span class="eqlab">1</span><div class="eq">$$\mathcal L_{\mathrm{factor}}=\mathcal L_{\mathrm{rec}}+\beta\mathcal L_{\mathrm{KL},1}+\gamma\mathcal L_{\mathrm{KL},\mathrm{time}}+\lambda_m\mathbb E\Bigl\|\tfrac{\partial\boldsymbol\mu}{\partial\mathbf p}\Bigr\|_1+\lambda_g\mathbb E\Bigl\|\tfrac{\partial g_\psi}{\partial\mathbf z}\Bigr\|_1$$</div></div>
+      <div class="eqrow"><span class="eqlab">2</span><div class="eq">$$m_i=\operatorname*{median}_a\bigl(Z^{\mathrm E}_{a,i}-Z^{\mathrm S}_{a,i}\bigr),\quad \boldsymbol\delta=D_\psi(\mathbf Z^{\mathrm E}-\mathbf 1\mathbf m^\top)-D_\psi(\mathbf Z^{\mathrm E}),\quad \bar{\boldsymbol\delta}=\Gamma P_{\mathrm{time}}\boldsymbol\delta$$</div></div>
+      <div class="eqrow"><span class="eqlab">3</span><div class="eq">$$\mathcal L_{\mathrm{TFSD}}=\mathbb E\bigl\|v_\theta(\mathbf x_\sigma,\sigma;\mathbf h,\ell)-\operatorname{sg}\bigl(v_{\mathrm T}(\mathbf x_\sigma,\sigma;\mathbf s,\ell)-\bar{\boldsymbol\delta}/\sigma\bigr)\bigr\|_2^2$$</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ benchmark -->
+<section class="wrap" id="benchmark">
+  <h2>MTVE-Bench</h2>
+  <p class="lead">A benchmark for recursive multi-turn video editing: successive edits of the same video under changing instructions, with an active-state ledger that separates requirements that should persist from those intentionally replaced.</p>
+
+  <div class="stats">
+    <div><b>72</b><span>source videos</span></div>
+    <div><b>720</b><span>editing turns</span></div>
+    <div><b>10</b><span>turns per session</span></div>
+    <div><b>81</b><span>frames at 368×656</span></div>
+    <div><b>4</b><span>judge dimensions</span></div>
+  </div>
+
+  <figure class="zoomable">
+    <img src="static/images/benchmark_overview.jpg" alt="MTVE-Bench overview: per-turn scoring and checklist evaluation" width="2200" height="1104" loading="lazy">
+    <figcaption><b>Evaluation protocol.</b> (a) Turn 8 illustrates per-turn scoring: the judge sees the source, previous and current videos with the current request and its intended state, excluding superseded earlier requirements. (b) Turn 5 illustrates the checklist, which evaluates only the current video against the accumulated intended state. Displayed scores and checklist answers are illustrative.</figcaption>
+  </figure>
+
+  <div class="split">
+    <div>
+      <h3>Sessions</h3>
+      <p>Sources are screened for visible, persistent objects. A vision-language model proposes an object inventory, and a ledger tracks intended object attributes and scene state after every turn. Object existence and part relations constrain the instructions: an added object can be referred to later, a removed object cannot remain a target, and a color overwrite updates the recorded color.</p>
+      <ul class="types">
+        <li><span class="dot local"></span><b>Local</b> — attribute change, addition, replacement, removal (≥ 4 per session)</li>
+        <li><span class="dot scene"></span><b>Scene</b> — background, weather, style, illumination (≥ 2 per session)</li>
+        <li><span class="dot cross"></span><b>Cross-turn</b> — exactly one dependent edit and one overwrite; at most one keep</li>
+      </ul>
+      <h3>Evaluation</h3>
+      <p>A vision-language judge (GPT-6.1-sol) scores each turn from 0 to 4 on <b>Instruction</b> completion, <b>State</b> retention of still-active earlier requirements, <b>Fidelity</b> to untouched source content, and visual <b>Quality</b>. Session success SR@<i>k</i> requires instruction and state scores of at least 3 on every edit turn through <i>k</i>; the collapse rate CR@<i>k</i> counts sessions with two consecutive turns of quality at most 1.</p>
+    </div>
+    <figure class="zoomable side">
+      <img src="static/images/benchmark_taxonomy.png" alt="MTVE-Bench composition and session statistics" width="1400" height="832" loading="lazy">
+      <figcaption><b>Composition.</b> (a) Distribution of the 720 turns. (b) Checklist items across turns (mean and 10th–90th percentile band). (c) Requests referring to objects by current appearance or original name.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ results -->
+<section class="band" id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+
+    <h3>Comparison on MTVE-Bench</h3>
+    <p>All methods start from the same source video and recursively process their own outputs through turn 10. Judge scores (0–4) are averaged over edit turns within each session, then across sessions.</p>
+    <div class="tablewrap">
+      <table class="res" id="tab-main">
+        <thead><tr><th>Method</th><th>Params</th><th>Instr. ↑</th><th>State ↑</th><th>Fid. ↑</th><th>Qual. ↑</th><th>CR@10 ↓</th></tr></thead>
+        <tbody>
+          <tr><td>VACE</td><td>14B</td><td>0.34</td><td>0.97</td><td>2.16</td><td>0.42</td><td>1.00</td></tr>
+          <tr><td>Lucy Edit</td><td>5B</td><td>1.21</td><td>1.93</td><td>2.49</td><td>2.22</td><td>0.21</td></tr>
+          <tr><td>Ditto</td><td>14B</td><td>1.41</td><td>1.47</td><td>1.04</td><td>2.23</td><td>0.13</td></tr>
+          <tr><td>ReCo</td><td>1.3B</td><td>1.76</td><td>1.80</td><td>1.23</td><td>1.47</td><td>0.90</td></tr>
+          <tr><td>Omni-Video 2</td><td>1.3B</td><td>2.13</td><td>1.85</td><td>1.78</td><td>2.54</td><td>0.08</td></tr>
+          <tr><td>Kiwi-Edit</td><td>5B</td><td>2.25</td><td>2.07</td><td>1.95</td><td>2.38</td><td>0.17</td></tr>
+          <tr><td>Lance</td><td>3B</td><td>2.49</td><td>2.19</td><td>1.86</td><td>2.40</td><td>0.06</td></tr>
+          <tr><td>StreamEdit</td><td>1.3B</td><td>1.32</td><td>1.94</td><td>2.83</td><td>2.90</td><td>0.08</td></tr>
+          <tr><td>Bernini-R</td><td>1.3B</td><td>2.37</td><td>2.46</td><td>2.44</td><td>2.63</td><td>0.17</td></tr>
+          <tr><td>LiveEdit</td><td>1.3B</td><td>2.04</td><td>1.65</td><td>1.43</td><td>2.20</td><td>0.21</td></tr>
+          <tr class="ours"><td>TFSD (ours)</td><td>1.3B</td><td><b>2.66</b></td><td><b>3.03</b></td><td><b>3.20</b></td><td><b>3.07</b></td><td><b>0.00</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="zoomable">
+      <img src="static/images/qualitative_comparison.jpg" alt="Qualitative comparison after turns 4, 7 and 10" width="2200" height="595" loading="lazy">
+      <figcaption><b>Qualitative comparison.</b> The source clip is shown at left. Rows show each method's middle frames after turns 4, 7, and 10; labels summarize the edits requested since the source or the preceding displayed turn.</figcaption>
+    </figure>
+
+    <h3>Across turns, edit types, and sessions</h3>
+    <p>Automatic evaluation on 64 sessions; the remaining eight are reserved for the user study. TFSD better retains earlier edits and untouched content while maintaining higher visual quality through later turns, and it is the only displayed method whose collapse rate stays at 0% through all ten turns.</p>
+    <figure class="zoomable">
+      <img src="static/images/scores_per_turn.png" alt="Instruction, state, preservation and quality scores across turns" width="2200" height="753" loading="lazy">
+      <figcaption><b>Scores across turns.</b> (a) Instruction, (b) State, (c) Preservation, (d) Quality; means ±1 standard error over sessions with edit requests at each turn.</figcaption>
+    </figure>
+    <div class="grid3">
+      <figure class="zoomable">
+        <img src="static/images/edit_type_radar.png" alt="Instruction completion by edit type" width="1100" height="1103" loading="lazy">
+        <figcaption><b>Instruction completion by edit type</b> (rings 1–4).</figcaption>
+      </figure>
+      <figure class="zoomable">
+        <img src="static/images/success_collapse.png" alt="Session success and collapse rates through turn k" width="1300" height="880" loading="lazy">
+        <figcaption><b>Session success SR@<i>k</i> and collapse CR@<i>k</i>.</b> Higher SR and lower CR are better.</figcaption>
+      </figure>
+      <figure class="zoomable">
+        <img src="static/images/dino_similarity.png" alt="DINOv2 similarity to the source across turns" width="1000" height="938" loading="lazy">
+        <figcaption><b>DINOv2 similarity to the source</b> across turns (±1 s.e.).</figcaption>
+      </figure>
+    </div>
+
+    <h3>VBench at turns 5 and 10</h3>
+    <div class="tablewrap">
+      <table class="res compact">
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="6" class="grp">Turn 5</th><th colspan="6" class="grp">Turn 10</th></tr>
+          <tr><th>SC</th><th>BC</th><th>TF</th><th>MS</th><th>IQ</th><th>AQ</th><th class="sep">SC</th><th>BC</th><th>TF</th><th>MS</th><th>IQ</th><th>AQ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>VACE</td><td>.942</td><td>.960</td><td>.971</td><td>.979</td><td>.490</td><td>.399</td><td class="sep"><u>.946</u></td><td><b>.975</b></td><td>.957</td><td>.967</td><td>.584</td><td>.307</td></tr>
+          <tr><td>Lucy Edit</td><td>.951</td><td>.957</td><td>.985</td><td>.992</td><td>.544</td><td>.533</td><td class="sep">.939</td><td>.953</td><td>.979</td><td>.987</td><td>.514</td><td>.523</td></tr>
+          <tr><td>ReCo</td><td>.952</td><td>.959</td><td>.987</td><td><u>.993</u></td><td>.624</td><td>.481</td><td class="sep">.937</td><td><u>.961</u></td><td>.989</td><td><u>.993</u></td><td>.665</td><td>.466</td></tr>
+          <tr><td>Lance</td><td>.947</td><td>.958</td><td><b>.993</b></td><td><b>.995</b></td><td><u>.668</u></td><td><u>.578</u></td><td class="sep">.910</td><td>.939</td><td><u>.990</u></td><td><u>.993</u></td><td>.655</td><td><u>.575</u></td></tr>
+          <tr><td>StreamEdit</td><td><u>.954</u></td><td><u>.965</u></td><td><u>.990</u></td><td><b>.995</b></td><td>.637</td><td>.558</td><td class="sep">.944</td><td>.955</td><td><u>.990</u></td><td><b>.994</b></td><td>.595</td><td>.549</td></tr>
+          <tr><td>Bernini-R</td><td>.935</td><td>.950</td><td>.983</td><td>.991</td><td>.649</td><td>.538</td><td class="sep">.925</td><td>.945</td><td>.978</td><td>.988</td><td><u>.692</u></td><td>.559</td></tr>
+          <tr class="ours"><td>TFSD (ours)</td><td><b>.956</b></td><td><b>.967</b></td><td>.988</td><td><b>.995</b></td><td><b>.685</b></td><td><b>.587</b></td><td class="sep"><b>.951</b></td><td><u>.961</u></td><td><b>.999</b></td><td><u>.993</u></td><td><b>.694</b></td><td><b>.589</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tabnote">SC: subject consistency · BC: background consistency · TF: temporal flickering · MS: motion smoothness · IQ: imaging quality · AQ: aesthetic quality. <b>Bold</b> / <u>underline</u>: best / second best at displayed precision (ties included).</p>
+
+    <div class="split even">
+      <div>
+        <h3>Single-turn editing: OpenVE-Bench</h3>
+        <p>Adapting for multi-turn editing does not compromise single-turn performance. Across 431 video–instruction pairs (Gemini 2.5 Pro judge, scores 1–5), TFSD improves the overall score from Bernini-R's 3.32 to 3.46, with gains in all eight edit categories.</p>
+        <div class="tablewrap">
+          <table class="res compact">
+            <thead><tr><th>Method</th><th>Style</th><th>Local chg.</th><th>BG chg.</th><th>Local rem.</th><th>Local add</th><th>Creat.</th><th>Cam.</th><th>Sub.</th><th>All</th></tr></thead>
+            <tbody>
+              <tr><td>VACE</td><td>1.95</td><td>1.45</td><td>1.38</td><td>1.00</td><td>1.03</td><td>1.73</td><td>1.00</td><td>1.01</td><td>1.30</td></tr>
+              <tr><td>Lucy Edit</td><td>1.67</td><td>3.32</td><td>2.95</td><td>1.00</td><td>2.47</td><td>2.79</td><td>1.00</td><td>1.00</td><td>2.06</td></tr>
+              <tr><td>Ditto</td><td>1.49</td><td>2.33</td><td>2.49</td><td>1.55</td><td>2.48</td><td>2.72</td><td>1.03</td><td>2.85</td><td>2.11</td></tr>
+              <tr><td>ReCo</td><td><u>3.06</u></td><td>2.87</td><td>2.13</td><td>1.03</td><td>2.03</td><td>3.06</td><td>1.00</td><td>2.05</td><td>2.14</td></tr>
+              <tr><td>Lance</td><td>2.50</td><td>2.73</td><td>2.99</td><td>1.17</td><td>2.40</td><td>2.84</td><td>1.28</td><td>1.99</td><td>2.25</td></tr>
+              <tr><td>StreamEdit</td><td>1.25</td><td>2.78</td><td>1.15</td><td>1.09</td><td>1.50</td><td>2.03</td><td>1.00</td><td>1.02</td><td>1.49</td></tr>
+              <tr><td>Bernini-R</td><td>2.94</td><td><u>4.02</u></td><td><u>3.20</u></td><td><u>3.51</u></td><td><u>2.92</u></td><td><u>3.46</u></td><td><u>3.47</u></td><td><u>3.12</u></td><td><u>3.32</u></td></tr>
+              <tr><td>LiveEdit</td><td>2.31</td><td>3.22</td><td>2.88</td><td>1.00</td><td>2.36</td><td>3.14</td><td>1.05</td><td>1.10</td><td>2.15</td></tr>
+              <tr class="ours"><td>TFSD (ours)</td><td><b>3.20</b></td><td><b>4.08</b></td><td><b>3.29</b></td><td><b>3.79</b></td><td><b>2.93</b></td><td><b>3.76</b></td><td><b>3.57</b></td><td><b>3.23</b></td><td><b>3.46</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>User study</h3>
+        <p>Fifteen participants ranked Bernini-R, Lance, StreamEdit, and TFSD over each complete ten-turn session (eight sessions, 120 complete rankings), jointly considering instruction completion, retention of still-valid earlier edits, preservation of unedited content, and visual quality. Methods were shown anonymously side by side in randomized order. TFSD receives the best average rank, 1.15, compared with 2.37 for Bernini-R, the strongest baseline.</p>
+        <figure class="zoomable userstudy">
+          <img src="static/images/user_study.png" alt="Average rank in the user study" width="800" height="547" loading="lazy">
+          <figcaption>Average rank over eight sessions (lower is better).</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <h3>Ablations</h3>
+    <div class="split even">
+      <div>
+        <p>On 48 development sessions disjoint from the main evaluation set, with the same training budget for all trained variants. Teacher correction raises state retention by 0.31 and fidelity by 0.39 over self-distillation without it; correcting in the learned temporal-factor space outperforms correcting directly in the VAE latent space; replacing or removing the sparse Laplace temporal prior weakens preservation.</p>
+        <div class="tablewrap">
+          <table class="res compact">
+            <thead><tr><th>Configuration</th><th>Instr. ↑</th><th>State ↑</th><th>Fid. ↑</th><th>Qual. ↑</th><th>CR@10 ↓</th></tr></thead>
+            <tbody>
+              <tr><td>Bernini-R</td><td>2.46</td><td>2.21</td><td>2.23</td><td>2.23</td><td>0.17</td></tr>
+              <tr class="divider"><td>w/o teacher correction</td><td>2.56</td><td>2.60</td><td>2.70</td><td>2.48</td><td>0.10</td></tr>
+              <tr><td>w/o temporal averaging</td><td>2.68</td><td>2.90</td><td>2.93</td><td>2.77</td><td>0.04</td></tr>
+              <tr><td>Gaussian transition</td><td>2.60</td><td>2.61</td><td>2.72</td><td>2.44</td><td>0.04</td></tr>
+              <tr><td>w/o sparse temporal prior</td><td>2.60</td><td>2.58</td><td>2.79</td><td>2.45</td><td>0.06</td></tr>
+              <tr><td>video-latent correction</td><td>2.65</td><td>2.67</td><td>2.82</td><td>2.50</td><td>0.04</td></tr>
+              <tr class="ours"><td>TFSD (ours)</td><td><b>2.75</b></td><td><b>2.91</b></td><td><b>3.09</b></td><td><b>2.89</b></td><td><b>0.00</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="zoomable">
+        <img src="static/images/qualitative_ablation.jpg" alt="Qualitative ablation at turns 7 and 8" width="1400" height="1094" loading="lazy">
+        <figcaption><b>Qualitative ablation.</b> Each pair shows turns 7 (glass seatbelt, left) and 8 (pink sunroof, right). TFSD recolors the sunroof while keeping the wooden steering wheel from turn 3 and the glass seatbelt from turn 7.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ gallery -->
+<section class="wrap" id="gallery">
+  <h2>More qualitative results</h2>
+  <figure class="zoomable">
+    <img src="static/images/qualitative_additional_cases.jpg" alt="Additional qualitative comparisons: boat and farmer examples" width="2200" height="1177" loading="lazy">
+    <figcaption><b>Additional comparisons.</b> In the boat example, TFSD is the only displayed method to combine a red mast with the pale sail and the previously added buoy and dolphin. In the farmer example, it keeps the subject and watering can while moving the scene to a moonlit beach, with the tractor turned silver and the hat orange.</figcaption>
+  </figure>
+  <details class="more">
+    <summary>Static frames of the complete Example 2 session (all methods, turns 1–10)</summary>
+    <figure class="zoomable">
+      <img src="static/images/full_session_part1.jpg" alt="Complete ten-turn session, turns 1 to 5" width="2000" height="2309" loading="lazy">
+      <figcaption><b>A complete ten-turn editing session</b> (turns 1–5).</figcaption>
+    </figure>
+    <figure class="zoomable">
+      <img src="static/images/full_session_part2.jpg" alt="Complete ten-turn session, turns 6 to 10" width="2000" height="2309" loading="lazy">
+      <figcaption><b>A complete ten-turn editing session</b> (continued, turns 6–10).</figcaption>
+    </figure>
+  </details>
+</section>
+
+<!-- ============================================================ video -->
+<section class="band" id="video">
+  <div class="wrap">
+    <h2>Supplementary video</h2>
+    <div class="player wide">
+      <video controls preload="none" playsinline poster="static/videos/supplementary_video.jpg">
+        <source src="static/videos/supplementary_video.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="muted center">2 min 40 s · 1920×1080 · no audio</p>
+  </div>
+</section>
+
+<!-- ============================================================ citation -->
+<section class="wrap narrow" id="citation">
+  <h2>Citation</h2>
+  <div class="bib">
+    <button class="copy" id="copy-bib">Copy</button>
+<pre id="bibtex">@misc{tfsd2027,
+  title  = {Temporal Factor Self-Distillation for Multi-Turn Video Editing},
+  author = {Anonymous},
+  year   = {2026},
+  note   = {Under review}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Evaluation scores are from the paper. Figures and clips are reproduced from the manuscript and its supplementary video.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" aria-label="Close">&times;</button>
+  <img alt="">
+</div>
+
+</body>
+</html>
