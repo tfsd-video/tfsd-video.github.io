@@ -139,12 +139,12 @@
     video.loop = !on;
     const b = $('#autoplay');
     b.setAttribute('aria-pressed', String(on));
-    b.innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Play session';
+    b.innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Play';
   }
 
   function selectExample(i) {
     state.ex = i;
-    document.querySelectorAll('.tab').forEach((t) => {
+    document.querySelectorAll('.tab[data-example]').forEach((t) => {
       const on = Number(t.dataset.example) === i;
       t.classList.toggle('active', on);
       t.setAttribute('aria-selected', String(on));
@@ -155,7 +155,7 @@
 
   function initExplorer() {
     if (!video) return;
-    document.querySelectorAll('.tab').forEach((t) =>
+    document.querySelectorAll('.tab[data-example]').forEach((t) =>
       t.addEventListener('click', () => { setAuto(false); selectExample(Number(t.dataset.example)); }));
     $('#prev').addEventListener('click', () => { setAuto(false); step(-1); });
     $('#next').addEventListener('click', () => { setAuto(false); step(1); });
@@ -207,6 +207,18 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
   }
 
+  function initPanels() {
+    const tabs = document.querySelectorAll('.tab[data-panel]');
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((u) => {
+        const on = u === t;
+        u.classList.toggle('active', on);
+        u.setAttribute('aria-selected', String(on));
+        document.getElementById(u.dataset.panel).hidden = !on;
+      });
+    }));
+  }
+
   function initBib() {
     const btn = $('#copy-bib');
     btn.addEventListener('click', async () => {
@@ -235,6 +247,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initExplorer();
     initLightbox();
+    initPanels();
     initBib();
     initMath();
   });
