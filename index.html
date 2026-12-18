@@ -7,7 +7,7 @@
   <meta name="description" content="TFSD trains a video editor that recursively edits its own outputs across ten turns while retaining earlier edits and untouched content. We also introduce MTVE-Bench for multi-turn video editing.">
   <meta property="og:title" content="Temporal Factor Self-Distillation for Multi-Turn Video Editing">
   <meta property="og:description" content="Consistent multi-turn video editing with factor-guided teacher correction for on-policy self-distillation, and MTVE-Bench for ten-turn editing sessions.">
-  <meta property="og:image" content="static/videos/teaser_comparison.jpg">
+  <meta property="og:image" content="static/videos/tfsd_film.jpg">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
@@ -47,11 +47,11 @@
 
 <section class="wrap" id="teaser">
   <div class="teaser-video">
-    <video autoplay muted loop playsinline preload="auto" poster="static/videos/teaser_comparison.jpg">
-      <source src="static/videos/teaser_comparison.mp4" type="video/mp4">
+    <video controls playsinline preload="metadata" poster="static/videos/tfsd_film.jpg">
+      <source src="static/videos/tfsd_film.mp4" type="video/mp4">
     </video>
   </div>
-  <p class="caption center">Ten successive edits of the same video. Each method edits its own previous output; single-turn editors drift, while TFSD keeps earlier edits and untouched content.</p>
+  <p class="caption center">A two-minute overview: motivation, formulation, method, MTVE-Bench, and results.</p>
 </section>
 
 <!-- ============================================================ explorer -->
@@ -63,6 +63,9 @@
     <div class="tabs" role="tablist" aria-label="Example sessions">
       <button role="tab" class="tab active" data-example="0" aria-selected="true">Example 1</button>
       <button role="tab" class="tab" data-example="1" aria-selected="false">Example 2</button>
+      <button role="tab" class="tab" data-example="2" aria-selected="false">Example 3</button>
+      <button role="tab" class="tab" data-example="3" aria-selected="false">Example 4</button>
+      <button role="tab" class="tab" data-example="4" aria-selected="false">Example 5</button>
     </div>
 
     <div class="explorer">
@@ -83,7 +86,7 @@
         <div class="progress" id="progress" aria-hidden="true"></div>
       </div>
     </div>
-    <p class="note">In these two sessions, all methods start from the same turn-1 output produced by Bernini-R and then recursively edit their own results; this reduces variation from different initial edits. Quantitative evaluations start every method from the original source video.</p>
+    <p class="note">In these sessions, all methods start from the same turn-1 output produced by Bernini-R and then recursively edit their own results; this reduces variation from different initial edits. Quantitative evaluations start every method from the original source video.</p>
   </div>
 </section>
 
@@ -239,19 +242,6 @@
     <figure class="zoomable">
       <img src="static/images/user_study.png" alt="Average rank in the user study" width="800" height="547" loading="lazy">
       <figcaption>User study: average rank over eight complete sessions (15 participants; lower is better).</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- ============================================================ gallery -->
-<section class="band" id="gallery">
-  <div class="wrap">
-    <h2>More comparisons</h2>
-    <figure class="zoomable">
-      <img src="static/images/qualitative_comparison.jpg" alt="Qualitative comparison after turns 4, 7 and 10" width="2200" height="595" loading="lazy">
-    </figure>
-    <figure class="zoomable">
-      <img src="static/images/qualitative_additional_cases.jpg" alt="Additional qualitative comparisons: boat and farmer examples" width="2200" height="1177" loading="lazy">
     </figure>
   </div>
 </section>

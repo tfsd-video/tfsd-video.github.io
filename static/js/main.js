@@ -37,6 +37,51 @@
         ['cross', 'Keep', 'Please [keep the video exactly as it is], without making any changes.'],
       ],
     },
+    {
+      id: 'Md62f54b73f',
+      turns: [
+        ["local", "Addition", "Add a [silver clock] to the center of the middle shelf."],
+        ["local", "Attribute", "Could you please change the pattern of the circular decorative plate to [golden star patterns]?"],
+        ["scene", "Illumination", "Apply [warm golden-hour sunlight] lighting to entire scene."],
+        ["cross", "Keep", "[Keep the video unchanged]."],
+        ["local", "Addition", "Add a [brown stack of books] to the left side of the middle shelf."],
+        ["scene", "Style", "Could you please render the entire video in the style of a [pencil sketch]?"],
+        ["local", "Attribute", "Change the color of the glass award to [teal]."],
+        ["local", "Addition", "Add a [black pen holder] to the left side of the bottom shelf, keeping everything else unchanged."],
+        ["scene", "Background", "Replace the background with [snowy mountains]."],
+        ["cross", "Dependent", "Could you please change the color of the pen holder to [orange]?"],
+      ],
+    },
+    {
+      id: 'M767632c843',
+      turns: [
+        ["local", "Addition", "Add a [yellow buoy] floating in the ocean to the left of the catamaran."],
+        ["local", "Attribute", "Could you please change the material of the catamaran to [wooden]?"],
+        ["cross", "Overwrite", "Change catamaran material to [knitted wool]."],
+        ["scene", "Illumination", "Change the lighting of the whole scene to [warm candlelight], keeping everything else unchanged."],
+        ["scene", "Weather", "Change the weather or atmosphere of the scene to [light rain]."],
+        ["cross", "Dependent", "Could you please change the color of the buoy to [white]?"],
+        ["local", "Addition", "Add [gray dolphin] jumping near catamaran bow."],
+        ["local", "Attribute", "Change the color of the mast to [red], keeping everything else unchanged."],
+        ["local", "Addition", "Add a [white seagull] flying above the catamaran, near the mast."],
+        ["cross", "Keep", "Please [keep the video exactly as it is], without making any changes."],
+      ],
+    },
+    {
+      id: 'Maa1463f81b',
+      turns: [
+        ["local", "Attribute", "Change the color of the white bags to [orange]."],
+        ["cross", "Keep", "Please [keep the video exactly as it is], without making any changes."],
+        ["local", "Addition", "Add [red tractor] background on left side."],
+        ["local", "Addition", "Add a [metallic watering can] in the foreground on the left side, keeping everything else unchanged."],
+        ["scene", "Background", "Replace the background with a [sunny tropical beach]."],
+        ["local", "Attribute", "Please change the color of the cowboy hat to [teal]."],
+        ["scene", "Illumination", "Change scene lighting to [night with soft moonlight]."],
+        ["cross", "Overwrite", "Change the color of the teal cowboy hat to [orange], keeping everything else unchanged."],
+        ["cross", "Dependent", "Change the color of the tractor to [silver]."],
+        ["scene", "Style", "Please render the entire video in the style of a [claymation scene]."],
+      ],
+    },
   ];
   const SUMMARY = 11; // pseudo-turn index for the "TFSD across all turns" view
   const PLAYS_PER_TURN = 2;
